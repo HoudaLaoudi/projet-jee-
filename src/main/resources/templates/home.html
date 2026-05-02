@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Accueil - Weight of Survival</title>
+    <link rel="stylesheet" th:href="@{/static/css/style.css}"/>
+</head>
+<body>
+
+<div class="home-container">
+
+    <div class="home-header">
+        <h1>Weight of Survival</h1>
+        <div class="player-info">
+            <span>👤 <strong th:text="${player.name}"></strong></span>
+            <span>🏆 Score total : <strong th:text="${player.totalScore}"></strong> pts</span>
+            <a th:href="@{/logout}" class="btn-logout">Se déconnecter</a>
+        </div>
+    </div>
+
+    <h2 class="choose-title">Choisir un niveau</h2>
+
+    <div class="levels-grid">
+
+        <!-- Niveau 1 - toujours débloqué -->
+        <div class="level-card unlocked">
+            <div class="level-badge">Niveau 1</div>
+            <span class="level-icon">🏕️</span>
+            <h3>Le Campeur</h3>
+            <p>Pars camper en forêt avec le bon équipement</p>
+            <div class="level-rules">
+                <span>⚖️ Max 10 kg</span>
+                <span>🍖 Nourriture obligatoire</span>
+            </div>
+            <a th:href="@{/game/level/1}" class="btn-play">Jouer ▶</a>
+        </div>
+
+        <!-- Niveau 2 débloqué - L'Alpiniste -->
+        <div th:if="${player.currentLevel >= 2}" class="level-card unlocked">
+            <div class="level-badge">Niveau 2</div>
+            <span class="level-icon">🏔️</span>
+            <h3>L'Alpiniste</h3>
+            <p>Affronte la montagne en conditions extrêmes</p>
+            <div class="level-rules">
+                <span>⚖️ Max 12 kg</span>
+                <span>🧊 2 équipements froid obligatoires</span>
+                <span>🍖 Nourriture obligatoire</span>
+            </div>
+            <a th:href="@{/game/level/2}" class="btn-play">Jouer ▶</a>
+        </div>
+
+        <!-- Niveau 2 verrouillé -->
+        <div th:if="${player.currentLevel < 2}" class="level-card locked">
+            <div class="level-badge locked-badge">Niveau 2</div>
+            <span class="level-icon">🔒</span>
+            <h3>L'Alpiniste</h3>
+            <p>Termine le Niveau 1 pour débloquer</p>
+            <div class="lock-msg">🔒 Verrouillé</div>
+        </div>
+
+        <!-- Niveau 3 débloqué - L'Alchimiste -->
+        <div th:if="${player.currentLevel >= 3}" class="level-card unlocked">
+            <div class="level-badge">Niveau 3</div>
+            <span class="level-icon">⚗️</span>
+            <h3>L'Alchimiste</h3>
+            <p>Prépare ta besace sans mélanger les éléments</p>
+            <div class="level-rules">
+                <span>⚖️ Max 15 kg</span>
+                <span>⚗️ Potion obligatoire</span>
+                <span>💧🔥 Eau + Feu interdit</span>
+            </div>
+            <a th:href="@{/game/level/3}" class="btn-play">Jouer ▶</a>
+        </div>
+
+        <!-- Niveau 3 verrouillé -->
+        <div th:if="${player.currentLevel >= 2 and player.currentLevel < 3}" class="level-card locked">
+            <div class="level-badge locked-badge">Niveau 3</div>
+            <span class="level-icon">🔒</span>
+            <h3>L'Alchimiste</h3>
+            <p>Termine le Niveau 2 pour débloquer</p>
+            <div class="lock-msg">🔒 Verrouillé</div>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

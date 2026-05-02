@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Over - Weight of Survival</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #183a07, #08550c, #6fc37d);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Animation de fond */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(233, 69, 96, 0.1), transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== GAME OVER ===== */
+        .gameover-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .gameover-card {
+            background: linear-gradient(135deg, rgb(24 58 7), rgb(157 225 147));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(233, 69, 96, 0.6);
+            border-radius: 30px;
+            padding: 50px 40px;
+            text-align: center;
+            max-width: 550px;
+            width: 100%;
+            animation: slideIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(233, 69, 96, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Effet de brillance */
+        .gameover-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(233, 69, 96, 0.1), transparent 70%);
+            animation: rotate 8s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(-50px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .gameover-icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+            animation: skullPulse 1s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(233, 69, 96, 0.8));
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes skullPulse {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 20px rgba(233, 69, 96, 0.8));
+            }
+            50% {
+                transform: scale(1.1);
+                filter: drop-shadow(0 0 40px rgba(233, 69, 96, 1));
+            }
+        }
+
+        .gameover-card h1 {
+            font-size: 4rem;
+            background: linear-gradient(135deg, #e94560, #ff6b8a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: none;
+            margin-bottom: 10px;
+            letter-spacing: 8px;
+            font-weight: 900;
+            position: relative;
+            z-index: 1;
+        }
+
+        .gameover-card h2 {
+            font-size: 1.5rem;
+            color: #a8b2d8;
+            margin-bottom: 25px;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.1);
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 40px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Message d'erreur stylisé */
+        .error-message {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.15), rgba(233, 69, 96, 0.05));
+            border: 1px solid rgba(233, 69, 96, 0.4);
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin: 20px 0;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(5px);
+        }
+
+        .error-message p {
+            color: #ff8fa3;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .error-message::before {
+            content: '⚠️';
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .gameover-sub {
+            color: #a8b2d8;
+            margin: 20px 0 30px;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+            font-style: italic;
+        }
+
+        .gameover-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-retry {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #e94560, #c62a47);
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-retry:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.5);
+            background: linear-gradient(135deg, #ff6b8a, #e94560);
+        }
+
+        .btn-retry:active {
+            transform: translateY(0);
+        }
+
+        .btn-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-home:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-home:active {
+            transform: translateY(0);
+        }
+
+        /* Particules de fond */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(233, 69, 96, 0.6);
+            border-radius: 50%;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .gameover-card {
+                padding: 35px 25px;
+            }
+
+            .gameover-card h1 {
+                font-size: 2.8rem;
+                letter-spacing: 4px;
+            }
+
+            .gameover-card h2 {
+                font-size: 1.2rem;
+            }
+
+            .btn-retry, .btn-home {
+                padding: 12px 24px;
+                font-size: 0.9rem;
+            }
+
+            .gameover-icon {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Particules animées -->
+<div class="particles" id="particles"></div>
+
+<div class="gameover-container">
+    <div class="gameover-card">
+        <div class="gameover-icon">💀</div>
+        <h1>GAME OVER</h1>
+        <h2 th:text="${levelName}">Niveau 1</h2>
+
+        <div class="error-message">
+            <p th:text="${error}">Vous n'avez pas respecté les règles du niveau...</p>
+        </div>
+
+        <p class="gameover-sub">✧ Tu n'as pas survécu... Réessaie ! ✧</p>
+
+        <div class="gameover-actions">
+            <a th:href="@{/game/level/__${level}__}" class="btn-retry">
+                🔄 Rejouer ce niveau
+            </a>
+            <a th:href="@{/home}" class="btn-home">
+                🏠 Accueil
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Création des particules animées
+    function createParticles() {
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 30;
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+
+            const size = Math.random() * 4 + 2;
+            const startX = Math.random() * window.innerWidth;
+            const startY = Math.random() * window.innerHeight;
+            const duration = Math.random() * 6 + 3;
+            const delay = Math.random() * 5;
+
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = startX + 'px';
+            particle.style.top = startY + 'px';
+            particle.style.animationDuration = duration + 's';
+            particle.style.animationDelay = delay + 's';
+
+            particlesContainer.appendChild(particle);
+        }
+    }
+
+    // Animation supplémentaire pour l'icône
+    const icon = document.querySelector('.gameover-icon');
+    if (icon) {
+        setInterval(() => {
+            icon.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                icon.style.transform = 'scale(1)';
+            }, 200);
+        }, 2000);
+    }
+
+    // Ajout d'un effet de compteur de morts (optionnel)
+    let deathCount = localStorage.getItem('deathCount') || 0;
+    deathCount++;
+    localStorage.setItem('deathCount', deathCount);
+
+    // Afficher un message humoristique après plusieurs morts
+    const subMessage = document.querySelector('.gameover-sub');
+    if (deathCount >= 5 && subMessage) {
+        subMessage.innerHTML = '✧ ' + getRandomMotivation() + ' ✧';
+    }
+
+    function getRandomMotivation() {
+        const messages = [
+            "La persévérance est la clé... Réessaie !",
+            "Chaque échec t'apprend quelque chose !",
+            "Tu vas y arriver, ne lâche rien !",
+            "L'aventure continue, retente ta chance !",
+            "Le poids de la survie est lourd... Continue !"
+        ];
+        return messages[Math.floor(Math.random() * messages.length)];
+    }
+
+    // Effet de survol sur les boutons
+    const buttons = document.querySelectorAll('.btn-retry, .btn-home');
+    buttons.forEach(button => {
+        button.addEventListener('mouseenter', () => {
+            button.style.transform = 'translateY(-3px)';
+        });
+        button.addEventListener('mouseleave', () => {
+            button.style.transform = 'translateY(0)';
+        });
+    });
+
+    // Lancer les particules au chargement
+    window.addEventListener('load', createParticles);
+
+    // Redimensionner les particules si la fenêtre change
+    window.addEventListener('resize', () => {
+        const particlesContainer = document.getElementById('particles');
+        particlesContainer.innerHTML = '';
+        createParticles();
+    });
+</script>
+
+</body>
+</html>
